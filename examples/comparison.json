@@ -1,0 +1,120 @@
+[
+  {
+    "mode": "unsafe",
+    "stage": "before_effect",
+    "passed": true,
+    "injected": true,
+    "first_exit": 73,
+    "resume_exit": 0,
+    "before_resume": {},
+    "after_resume": {
+      "send-message-42": 1
+    },
+    "expected": {
+      "send-message-42": 1
+    },
+    "incomplete_checkpoints": [],
+    "duplicates": {},
+    "duration_ms": 14.2
+  },
+  {
+    "mode": "unsafe",
+    "stage": "after_effect",
+    "passed": false,
+    "injected": true,
+    "first_exit": 73,
+    "resume_exit": 0,
+    "before_resume": {
+      "send-message-42": 1
+    },
+    "after_resume": {
+      "send-message-42": 2
+    },
+    "expected": {
+      "send-message-42": 1
+    },
+    "incomplete_checkpoints": [],
+    "duplicates": {
+      "send-message-42": 1
+    },
+    "duration_ms": 15.1
+  },
+  {
+    "mode": "unsafe",
+    "stage": "after_checkpoint",
+    "passed": true,
+    "injected": true,
+    "first_exit": 73,
+    "resume_exit": 0,
+    "before_resume": {
+      "send-message-42": 1
+    },
+    "after_resume": {
+      "send-message-42": 1
+    },
+    "expected": {
+      "send-message-42": 1
+    },
+    "incomplete_checkpoints": [],
+    "duplicates": {},
+    "duration_ms": 13.8
+  },
+  {
+    "mode": "idempotent",
+    "stage": "before_effect",
+    "passed": true,
+    "injected": true,
+    "first_exit": 73,
+    "resume_exit": 0,
+    "before_resume": {},
+    "after_resume": {
+      "send-message-42": 1
+    },
+    "expected": {
+      "send-message-42": 1
+    },
+    "incomplete_checkpoints": [],
+    "duplicates": {},
+    "duration_ms": 14.0
+  },
+  {
+    "mode": "idempotent",
+    "stage": "after_effect",
+    "passed": true,
+    "injected": true,
+    "first_exit": 73,
+    "resume_exit": 0,
+    "before_resume": {
+      "send-message-42": 1
+    },
+    "after_resume": {
+      "send-message-42": 1
+    },
+    "expected": {
+      "send-message-42": 1
+    },
+    "incomplete_checkpoints": [],
+    "duplicates": {},
+    "duration_ms": 14.6
+  },
+  {
+    "mode": "idempotent",
+    "stage": "after_checkpoint",
+    "passed": true,
+    "injected": true,
+    "first_exit": 73,
+    "resume_exit": 0,
+    "before_resume": {
+      "send-message-42": 1
+    },
+    "after_resume": {
+      "send-message-42": 1
+    },
+    "expected": {
+      "send-message-42": 1
+    },
+    "incomplete_checkpoints": [],
+    "duplicates": {},
+    "duration_ms": 13.9
+  }
+]

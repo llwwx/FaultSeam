@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="90" height="20" role="img" aria-label="license: 0BSD">
+  <rect width="48" height="20" fill="#21262D"/>
+  <rect x="48" width="42" height="20" fill="#D97706"/>
+  <g fill="#FFFFFF" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11">
+    <text x="24" y="14">license</text>
+    <text x="69" y="14" font-weight="600">0BSD</text>
+  </g>
+</svg>

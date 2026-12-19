@@ -1,0 +1,186 @@
+<div align="center">
+
+<img src="assets/banner.svg" alt="FaultSeam Banner" width="100%"/>
+
+<br/>
+
+<a href="#快速上手"><img src="assets/badge-python.svg" alt="Python 3.10+" height="20"/></a>
+<a href="#快速上手"><img src="assets/badge-deps.svg" alt="Dependencies: 0" height="20"/></a>
+<a href="LICENSE"><img src="assets/badge-license.svg" alt="License: 0BSD" height="20"/></a>
+<a href="#开发与测试"><img src="assets/badge-ruff.svg" alt="Code Style: Ruff" height="20"/></a>
+<a href="#开发与测试"><img src="assets/badge-typing.svg" alt="Typing: Strict" height="20"/></a>
+
+<br/><br/>
+
+**[English](README.md)** · **简体中文**
+
+[为什么需要 FaultSeam？](#为什么需要-faultseam) · [快速上手](#快速上手) · [工作原理](#工作原理) · [接入你的 Agent 框架](#接入你的-agent-框架) · [命令行与 JSON 规范](#命令行与-json-规范) · [适用边界与非目标](#适用边界与非目标)
+
+</div>
+
+---
+
+**FaultSeam** 是一个**零第三方依赖**的本地 AI Agent 执行器进程崩溃与重启幂等性探针。它专门用于在**外部副作用已提交、但本地检查点尚未落盘**的故障接缝（Fault Seam）处注入真实进程硬退出（`os._exit(73)`），精准捕获 Agent 重启恢复时产生的重复扣款、重复发信或重复建单隐患。
+
+<div align="center">
+<img src="assets/terminal-demo.svg" alt="FaultSeam 终端运行效果" width="100%"/>
+</div>
+
+## 为什么需要 FaultSeam？
+
+在具备工具调用能力的 AI Agent 系统中，大多数执行框架都会引入超时重试或步骤检查点（Step Checkpointing）。然而常规的 `try/except` 模拟异常测试往往会漏掉最危险的真实故障窗口：
+
+1. **外部写操作已经生效**（工具调用已完成外部状态变更）；
+2. **Worker 进程突然硬崩溃**（如 `SIGKILL`、OOM 强杀、容器驱逐或宿主机断电），Python 的 `finally` 块与上下文管理器均不会执行，本地检查点未能保存；
+3. **守护进程拉起新 Worker 恢复执行**，由于未读取到检查点，再次重放同一工具调用。
+
+如果你的执行器未携带幂等保护，或错误地使用了**单次尝试随机 UUID（Attempt ID）**而非**确定性业务操作 ID（Business Operation ID）**，重启后就会静默产生**重复副作用**。FaultSeam 通过真实的操作系统级子进程硬退出与本地原子 SQLite 测试账本，将这一模糊窗口完全隔离并自动化验证。
+
+## 快速上手
+
+仅需 **Python 3.10+** 标准库——无需任何大模型 API Key、外部服务或第三方依赖。
+
+```bash
+# 运行内置对比矩阵（由于 unsafe 对照组在中间窗口产生 2 次提交，该命令预期退出码为 1）
+python faultseam.py demo
+
+# 仅运行幂等保护正控组（3 个故障接缝全部通过，退出码为 0）
+python faultseam.py demo --mode idempotent
+
+# 运行完整单元测试套件
+python -m unittest discover -s tests -v
+```
+
+可选安装为本地命令行工具：
+
+```bash
+pip install .
+faultseam demo --mode idempotent
+```
+
+> **提示：** FaultSeam 在交互式终端（`TTY`）下会自动渲染彩色矩阵表格与失败诊断建议；在管道重定向（如 `faultseam demo | jq`）或传入 `--json` 时则自动输出标准 JSON，无缝兼容 CI 流水线。
+
+## 工作原理
+
+<div align="center">
+<img src="assets/crash-window.svg" alt="Worker 生命周期与故障接缝注入示意" width="100%"/>
+</div>
+
+在每一次试验（Trial）中，`faultseam` 都会创建独立的临时 SQLite 账本（`FAULTSEAM_LEDGER`），并对目标本地 Worker 连续执行**两轮子进程调用**：
+
+| 阶段 | 环境变量状态 | 探针判定契约 |
+| :--- | :--- | :--- |
+| **1. 故障注入运行** | `FAULTSEAM_STAGE=<seam>` | Worker 必须真实命中所指定的 `crash_at(seam)` 接缝，输出 `FAULTSEAM_INJECTED:<seam>` 证明标记并以 `os._exit(73)` 立即终止。 |
+| **2. 干净重启恢复** | 移除 `FAULTSEAM_STAGE` | 启动全新子进程连接**同一个** SQLite 账本，关闭故障注入完成恢复流程，要求退出码为 `0`。 |
+| **3. 账本一致性审计** | 父进程核验 | 每个预期业务操作 ID 在 `effects` 表中的提交次数必须**严格等于 1**（零重复写入），且在 `checkpoints` 表中已完成持久化。 |
+
+## 接入你的 Agent 框架
+
+### 1. 编写本地测试适配 Worker
+
+将业务执行器中的外部副作用替换为测试替身 `Ledger.effect(...)`，并在提交前后与检查点前后布设 `crash_at(...)` 接缝（示例保存为 `worker.py`）：
+
+```python
+import os
+from faultseam import Ledger, crash_at
+
+ledger = Ledger(os.environ["FAULTSEAM_LEDGER"])
+op = "ticket-42"  # 稳定的业务操作 ID，切勿使用每次重试重新生成的随机 UUID
+
+if not ledger.completed(op):
+    crash_at("before_effect")
+    ledger.effect(op, idempotent=True)
+    crash_at("after_effect")
+    ledger.checkpoint(op)
+    crash_at("after_checkpoint")
+```
+
+### 2. 扫描单个或全部故障接缝
+
+```bash
+# 单独验证最关键的“提交后、检查点保存前”故障接缝
+python faultseam.py probe --stage after_effect --expect ticket-42 -- python worker.py
+
+# 一键横扫全部 3 个故障接缝并输出矩阵报告
+python faultseam.py probe --stage all --expect ticket-42 -- python worker.py
+```
+
+### 3. 多步 Agent 工具调用链示例
+
+仓库内置了完整的多步工具执行示例 [`examples/agent_tool_harness.py`](examples/agent_tool_harness.py)（模拟 `charge-invoice-108` 扣款与 `send-receipt-108` 发送回执两步链路）：
+
+```bash
+# 确定性业务键保护：3 个故障接缝全部通过，两步操作均严格执行 1 次
+python faultseam.py probe --stage all \
+  --expect charge-invoice-108 \
+  --expect send-receipt-108 \
+  -- python examples/agent_tool_harness.py
+
+# 传入 --unsafe 关闭幂等保护，复现中间崩溃导致的重复扣款诊断报警
+python faultseam.py probe --stage all \
+  --expect charge-invoice-108 \
+  --expect send-receipt-108 \
+  -- python examples/agent_tool_harness.py --unsafe
+```
+
+## 命令行与 JSON 规范
+
+### 参数速查表
+
+| 命令 / 参数 | 说明 |
+| :--- | :--- |
+| `faultseam demo` | 运行内置 `unsafe` 与 `idempotent` 双模式故障矩阵对比。 |
+| `--mode {unsafe,idempotent,both}` | 选择演示模式（默认：`both`）。 |
+| `faultseam probe ... -- <cmd>` | 对自定义本地 Worker 命令执行故障接缝探测。 |
+| `--stage {all,before_effect,after_effect,after_checkpoint}` | 指定注入位置；`all` 会依次扫描全部三个接缝。 |
+| `--expect OP_ID` | 预期收敛的业务操作 ID（多步流程可重复传入多次 `--expect`）。 |
+| `--timeout SECONDS` | 单次子进程超时时间（秒，默认：`15`）。 |
+| `--format {auto,pretty,json}` | 输出格式控制；也可直接使用 `--pretty` 或 `--json` 快捷参数。 |
+| `--no-color` | 禁用 ANSI 终端颜色（同时支持标准 `NO_COLOR=1` 环境变量）。 |
+
+### JSON 报告结构
+
+在 CI 管道或 `--json` 模式下，探针输出如下结构化证据（完整示例见 [`examples/comparison.json`](examples/comparison.json)）：
+
+```json
+{
+  "mode": "unsafe",
+  "stage": "after_effect",
+  "passed": false,
+  "injected": true,
+  "first_exit": 73,
+  "resume_exit": 0,
+  "before_resume": { "send-message-42": 1 },
+  "after_resume": { "send-message-42": 2 },
+  "expected": { "send-message-42": 1 },
+  "incomplete_checkpoints": [],
+  "duplicates": { "send-message-42": 1 },
+  "duration_ms": 15.1
+}
+```
+
+## 适用边界与非目标
+
+FaultSeam 坚持克制、诚实的工程边界声明：
+
+| FaultSeam 覆盖的能力 | 不在 FaultSeam 覆盖范围内的目标 |
+| :--- | :--- |
+| 绕过 Python `finally` 清理逻辑的真实子进程硬退出（`os._exit(73)`） | 在不接入测试适配器的前提下无侵入劫持任意第三方业务代码 |
+| 隔离并验证“副作用已提交但检查点未落盘”的重试模糊窗口 | 提供分布式共识或跨网络端到端 Exactly-Once 保证 |
+| 基于 `BEGIN IMMEDIATE` 串行化事务的本地 SQLite 模拟副作用账本 | 验证外部真实商业 API 服务端的幂等实现正确性 |
+| 多步顺序工具调用的副作用计数与检查点完整性审计 | 操作系统内核级掉电模拟、文件系统损坏或多线程并发竞态模糊测试 |
+
+> **安全提示：** 请仅在本地可信测试命令与模拟账本（`Ledger`）上运行探针，切勿在探针脚本中直接连接真实的生产支付、邮件或外部线上数据库。
+
+## 开发与测试
+
+```bash
+pip install -e ".[dev]"
+ruff check .
+mypy faultseam.py examples tests
+pytest
+```
+
+## 开源许可
+
+本项目采用零条款 BSD 许可证（[Zero-Clause BSD, `0BSD`](LICENSE)）发布。

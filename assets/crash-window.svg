@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 390" width="920" height="390" role="img" aria-label="Ambiguous Commit-Checkpoint Fault Seam Diagram">
+  <defs>
+    <linearGradient id="panelBg" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#0D1117"/>
+      <stop offset="100%" stop-color="#111827"/>
+    </linearGradient>
+    <linearGradient id="dangerBg" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#450A0A" stop-opacity="0.85"/>
+      <stop offset="100%" stop-color="#7F1D1D" stop-opacity="0.55"/>
+    </linearGradient>
+    <marker id="arrowSlate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748B"/>
+    </marker>
+    <marker id="arrowDanger" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#F87171"/>
+    </marker>
+  </defs>
+
+  <!-- Outer Frame -->
+  <rect x="2" y="2" width="916" height="386" rx="16" fill="url(#panelBg)" stroke="#1E293B" stroke-width="2"/>
+
+  <!-- Section Title -->
+  <text x="32" y="34" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="16" font-weight="700" fill="#F8FAFC">
+    Worker Execution Lifecycle &amp; Injected Fault Seams
+  </text>
+  <text x="888" y="34" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#94A3B8">
+    Run #1: FAULTSEAM_STAGE=&lt;seam&gt;  |  Run #2: clean restart
+  </text>
+
+  <!-- Pipeline Row -->
+  <!-- Step 1: Check Completed -->
+  <rect x="32" y="80" width="154" height="68" rx="10" fill="#161F30" stroke="#334155" stroke-width="1.5"/>
+  <text x="109" y="107" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" font-weight="700" fill="#E2E8F0">1. Check State</text>
+  <text x="109" y="129" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" fill="#38BDF8">completed(op)?</text>
+
+  <!-- Connector 1 + Fault Seam 1 -->
+  <line x1="186" y1="114" x2="276" y2="114" stroke="#64748B" stroke-width="2" marker-end="url(#arrowSlate)"/>
+  <rect x="190" y="48" width="84" height="20" rx="6" fill="#1E293B" stroke="#475569" stroke-width="1"/>
+  <text x="232" y="62" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#FBBF24">before_effect</text>
+  <line x1="232" y1="68" x2="232" y2="114" stroke="#FBBF24" stroke-width="1.5" stroke-dasharray="3 3"/>
+  <circle cx="232" cy="114" r="4" fill="#FBBF24"/>
+
+  <!-- Step 2: Commit Side Effect -->
+  <rect x="280" y="80" width="176" height="68" rx="10" fill="#161F30" stroke="#38BDF8" stroke-width="1.6"/>
+  <text x="368" y="107" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" font-weight="700" fill="#F8FAFC">2. External Effect</text>
+  <text x="368" y="129" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" fill="#7DD3FC">ledger.effect(op)</text>
+
+  <!-- AMBIGUOUS FAULT SEAM (Between Step 2 & Step 3) -->
+  <rect x="468" y="54" width="166" height="114" rx="10" fill="url(#dangerBg)" stroke="#EF4444" stroke-width="1.8" stroke-dasharray="5 3"/>
+  <text x="551" y="73" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#FCA5A5">AMBIGUOUS SEAM</text>
+  <line x1="456" y1="114" x2="642" y2="114" stroke="#F87171" stroke-width="2.2" marker-end="url(#arrowDanger)"/>
+  <circle cx="551" cy="114" r="7" fill="#EF4444" stroke="#FEF2F2" stroke-width="2"/>
+  <rect x="484" y="128" width="134" height="28" rx="6" fill="#7F1D1D" stroke="#F87171" stroke-width="1"/>
+  <text x="551" y="142" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#FEF2F2">after_effect [!]</text>
+  <text x="551" y="153" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9" fill="#FECACA">os._exit(73)</text>
+
+  <!-- Step 3: Save Checkpoint -->
+  <rect x="646" y="80" width="166" height="68" rx="10" fill="#161F30" stroke="#10B981" stroke-width="1.6"/>
+  <text x="729" y="107" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" font-weight="700" fill="#F8FAFC">3. Save Checkpoint</text>
+  <text x="729" y="129" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" fill="#6EE7B7">checkpoint(op)</text>
+
+  <!-- Connector 3 + Fault Seam 3 -->
+  <line x1="812" y1="114" x2="884" y2="114" stroke="#64748B" stroke-width="2" marker-end="url(#arrowSlate)"/>
+  <rect x="784" y="48" width="104" height="20" rx="6" fill="#1E293B" stroke="#475569" stroke-width="1"/>
+  <text x="836" y="62" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#FBBF24">after_checkpoint</text>
+  <line x1="848" y1="68" x2="848" y2="114" stroke="#FBBF24" stroke-width="1.5" stroke-dasharray="3 3"/>
+  <circle cx="848" cy="114" r="4" fill="#FBBF24"/>
+
+  <!-- Bottom Comparison Cards -->
+  <!-- Left Card: Unsafe Harness -->
+  <g transform="translate(32, 194)">
+    <rect x="0" y="0" width="416" height="168" rx="12" fill="#141824" stroke="#7F1D1D" stroke-width="1.6"/>
+    <rect x="16" y="16" width="92" height="24" rx="12" fill="#450A0A" stroke="#EF4444" stroke-width="1"/>
+    <text x="62" y="32" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="700" fill="#FCA5A5">✗ UNSAFE</text>
+    <text x="120" y="33" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14.5" font-weight="700" fill="#F8FAFC">Blind Retry / Attempt-UUID Key</text>
+
+    <text x="18" y="64" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12.5" fill="#CBD5E1">
+      1. Run #1 commits side effect, then crashes at <tspan font-family="ui-monospace, monospace" fill="#FCA5A5">after_effect</tspan>.
+    </text>
+    <text x="18" y="88" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12.5" fill="#CBD5E1">
+      2. Run #2 finds no checkpoint and executes the tool a second time.
+    </text>
+    <text x="18" y="112" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12.5" fill="#CBD5E1">
+      3. Result: double payment, duplicate ticket, or repeated email.
+    </text>
+
+    <rect x="16" y="126" width="384" height="28" rx="6" fill="#1F1218"/>
+    <text x="28" y="144" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" fill="#F87171">
+      before_resume: 1  →  after_resume: 2 (+1 duplicate)
+    </text>
+  </g>
+
+  <!-- Right Card: Idempotent Harness -->
+  <g transform="translate(472, 194)">
+    <rect x="0" y="0" width="416" height="168" rx="12" fill="#111C24" stroke="#065F46" stroke-width="1.6"/>
+    <rect x="16" y="16" width="114" height="24" rx="12" fill="#064E3B" stroke="#10B981" stroke-width="1"/>
+    <text x="73" y="32" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="700" fill="#6EE7B7">✓ IDEMPOTENT</text>
+    <text x="142" y="33" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14.5" font-weight="700" fill="#F8FAFC">Deterministic Business Op ID</text>
+
+    <text x="18" y="64" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12.5" fill="#CBD5E1">
+      1. Run #1 commits with stable key <tspan font-family="ui-monospace, monospace" fill="#6EE7B7">"ticket-42"</tspan>, then crashes.
+    </text>
+    <text x="18" y="88" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12.5" fill="#CBD5E1">
+      2. Run #2 replays with the same business key; sink deduplicates.
+    </text>
+    <text x="18" y="112" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12.5" fill="#CBD5E1">
+      3. Checkpoint converges cleanly with exactly one committed write.
+    </text>
+
+    <rect x="16" y="126" width="384" height="28" rx="6" fill="#0D2321"/>
+    <text x="28" y="144" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" fill="#34D399">
+      before_resume: 1  →  after_resume: 1 (0 duplicates)
+    </text>
+  </g>
+</svg>

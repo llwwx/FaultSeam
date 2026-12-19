@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  test:
+    name: Python ${{ matrix.python-version }} (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        python-version: ["3.10", "3.11", "3.12", "3.13"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Run standard-library test suite
+        run: python -m unittest discover -s tests -v
+
+      - name: Verify CLI modes (JSON & Pretty)
+        run: |
+          python faultseam.py demo --mode idempotent
+          python faultseam.py demo --mode idempotent --pretty --no-color
+          python faultseam.py probe --stage all --expect charge-invoice-108 --expect send-receipt-108 -- python examples/agent_tool_harness.py
+
+  lint-and-typecheck:
+    name: Ruff & Mypy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dev tooling
+        run: pip install ".[dev]"
+
+      - name: Ruff lint check
+        run: ruff check faultseam.py examples tests
+
+      - name: Mypy strict type check
+        run: mypy faultseam.py examples tests/test_faultseam.py

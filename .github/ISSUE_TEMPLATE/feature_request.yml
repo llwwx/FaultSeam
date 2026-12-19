@@ -1,0 +1,18 @@
+name: Feature Request
+description: Propose an enhancement that fits FaultSeam's zero-dependency scope
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or Use Case
+      description: Which crash/restart failure mode or workflow are you trying to test?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Solution
+      description: Describe the CLI flag, Python API, or report output you would like to see.
+    validations:
+      required: true

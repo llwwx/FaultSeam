@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 430" width="920" height="430" role="img" aria-label="FaultSeam CLI Terminal Output">
+  <defs>
+    <linearGradient id="termBg" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#0D1117"/>
+      <stop offset="100%" stop-color="#090D16"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Window Frame -->
+  <rect x="2" y="2" width="916" height="426" rx="14" fill="url(#termBg)" stroke="#30363D" stroke-width="2"/>
+  <!-- Title Bar -->
+  <path d="M 2 16 Q 2 2 16 2 L 904 2 Q 918 2 918 16 L 918 42 L 2 42 Z" fill="#161B22"/>
+  <line x1="2" y1="42" x2="918" y2="42" stroke="#30363D" stroke-width="1"/>
+  <!-- macOS Traffic Lights -->
+  <circle cx="24" cy="22" r="6" fill="#FF5F56"/>
+  <circle cx="44" cy="22" r="6" fill="#FFBD2E"/>
+  <circle cx="64" cy="22" r="6" fill="#27C93F"/>
+  <text x="460" y="26" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12.5" fill="#8B949E">faultseam demo — zsh — 96×22</text>
+
+  <!-- Terminal Content -->
+  <g transform="translate(26, 70)" font-family="ui-monospace, 'Cascadia Mono', 'SFMono-Regular', Menlo, Monaco, Consolas, 'Liberation Mono', monospace" font-size="12.5" xml:space="preserve">
+    <text x="0" y="0"><tspan fill="#34D399" font-weight="700">$</tspan> <tspan fill="#F0F6FC">python faultseam.py demo</tspan></text>
+
+    <text x="0" y="28" font-weight="700"><tspan fill="#FBBF24">⚡</tspan> <tspan fill="#F0F6FC">FaultSeam v0.2.0</tspan>  <tspan fill="#6E7681">·</tspan>  <tspan fill="#F0F6FC">Unsafe vs. Idempotent Retry Comparison</tspan></text>
+
+    <text x="0" y="50" fill="#484F58">╭────────────┬──────────────────┬───────────────┬────────────────┬────────────┬─────────┬─────────╮</text>
+    <text x="0" y="70"><tspan fill="#484F58">│</tspan> <tspan fill="#F0F6FC" font-weight="700">Harness   </tspan> <tspan fill="#484F58">│</tspan> <tspan fill="#F0F6FC" font-weight="700">Fault Seam      </tspan> <tspan fill="#484F58">│</tspan> <tspan fill="#F0F6FC" font-weight="700">Exit → Resume</tspan> <tspan fill="#484F58">│</tspan> <tspan fill="#F0F6FC" font-weight="700">Effects       </tspan> <tspan fill="#484F58">│</tspan> <tspan fill="#F0F6FC" font-weight="700">Checkpoint</tspan> <tspan fill="#484F58">│</tspan> <tspan fill="#F0F6FC" font-weight="700">Time   </tspan> <tspan fill="#484F58">│</tspan> <tspan fill="#F0F6FC" font-weight="700">Verdict</tspan> <tspan fill="#484F58">│</tspan></text>
+    <text x="0" y="90" fill="#484F58">├────────────┼──────────────────┼───────────────┼────────────────┼────────────┼─────────┼─────────┤</text>
+
+    <!-- Unsafe Rows -->
+    <text x="0" y="110"><tspan fill="#484F58">│</tspan> <tspan fill="#FBBF24" font-weight="700">unsafe    </tspan> <tspan fill="#484F58">│</tspan> <tspan fill="#C9D1D9">before_effect   </tspan> <tspan fill="#484F58">│</tspan> <tspan fill="#8B949E">73 → 0       </tspan> <tspan fill="#484F58">│</tspan> <tspan fill="#34D399" font-weight="700">0 → 1         </tspan> <tspan fill="#484F58">│</tspan> <tspan fill="#34D399">✓ saved   </tspan> <tspan fill="#484F58">│</tspan> <tspan fill="#8B949E">14.2 ms</tspan> <tspan fill="#484F58">│</tspan> <tspan fill="#34D399" font-weight="700">✓ PASS </tspan> <tspan fill="#484F58">│</tspan></text>
+    <rect x="-4" y="116" width="856" height="20" rx="3" fill="#F85149" fill-opacity="0.10"/>
+    <text x="0" y="130"><tspan fill="#484F58">│</tspan> <tspan fill="#FBBF24" font-weight="700">unsafe    </tspan> <tspan fill="#484F58">│</tspan> <tspan fill="#D2A8FF" font-weight="700">after_effect [!]</tspan> <tspan fill="#484F58">│</tspan> <tspan fill="#8B949E">73 → 0       </tspan> <tspan fill="#484F58">│</tspan> <tspan fill="#F87171" font-weight="700">1 → 2 (+1 dup)</tspan> <tspan fill="#484F58">│</tspan> <tspan fill="#34D399">✓ saved   </tspan> <tspan fill="#484F58">│</tspan> <tspan fill="#8B949E">15.1 ms</tspan> <tspan fill="#484F58">│</tspan> <tspan fill="#F87171" font-weight="700">✗ FAIL </tspan> <tspan fill="#484F58">│</tspan></text>
+    <text x="0" y="150"><tspan fill="#484F58">│</tspan> <tspan fill="#FBBF24" font-weight="700">unsafe    </tspan> <tspan fill="#484F58">│</tspan> <tspan fill="#C9D1D9">after_checkpoint</tspan> <tspan fill="#484F58">│</tspan> <tspan fill="#8B949E">73 → 0       </tspan> <tspan fill="#484F58">│</tspan> <tspan fill="#34D399" font-weight="700">1 → 1         </tspan> <tspan fill="#484F58">│</tspan> <tspan fill="#34D399">✓ saved   </tspan> <tspan fill="#484F58">│</tspan> <tspan fill="#8B949E">13.8 ms</tspan> <tspan fill="#484F58">│</tspan> <tspan fill="#34D399" font-weight="700">✓ PASS </tspan> <tspan fill="#484F58">│</tspan></text>
+
+    <text x="0" y="170" fill="#484F58">├────────────┼──────────────────┼───────────────┼────────────────┼────────────┼─────────┼─────────┤</text>
+
+    <!-- Idempotent Rows -->
+    <text x="0" y="190"><tspan fill="#484F58">│</tspan> <tspan fill="#38BDF8" font-weight="700">idempotent</tspan> <tspan fill="#484F58">│</tspan> <tspan fill="#C9D1D9">before_effect   </tspan> <tspan fill="#484F58">│</tspan> <tspan fill="#8B949E">73 → 0       </tspan> <tspan fill="#484F58">│</tspan> <tspan fill="#34D399" font-weight="700">0 → 1         </tspan> <tspan fill="#484F58">│</tspan> <tspan fill="#34D399">✓ saved   </tspan> <tspan fill="#484F58">│</tspan> <tspan fill="#8B949E">14.0 ms</tspan> <tspan fill="#484F58">│</tspan> <tspan fill="#34D399" font-weight="700">✓ PASS </tspan> <tspan fill="#484F58">│</tspan></text>
+    <text x="0" y="210"><tspan fill="#484F58">│</tspan> <tspan fill="#38BDF8" font-weight="700">idempotent</tspan> <tspan fill="#484F58">│</tspan> <tspan fill="#D2A8FF" font-weight="700">after_effect [!]</tspan> <tspan fill="#484F58">│</tspan> <tspan fill="#8B949E">73 → 0       </tspan> <tspan fill="#484F58">│</tspan> <tspan fill="#34D399" font-weight="700">1 → 1         </tspan> <tspan fill="#484F58">│</tspan> <tspan fill="#34D399">✓ saved   </tspan> <tspan fill="#484F58">│</tspan> <tspan fill="#8B949E">14.6 ms</tspan> <tspan fill="#484F58">│</tspan> <tspan fill="#34D399" font-weight="700">✓ PASS </tspan> <tspan fill="#484F58">│</tspan></text>
+    <text x="0" y="230"><tspan fill="#484F58">│</tspan> <tspan fill="#38BDF8" font-weight="700">idempotent</tspan> <tspan fill="#484F58">│</tspan> <tspan fill="#C9D1D9">after_checkpoint</tspan> <tspan fill="#484F58">│</tspan> <tspan fill="#8B949E">73 → 0       </tspan> <tspan fill="#484F58">│</tspan> <tspan fill="#34D399" font-weight="700">1 → 1         </tspan> <tspan fill="#484F58">│</tspan> <tspan fill="#34D399">✓ saved   </tspan> <tspan fill="#484F58">│</tspan> <tspan fill="#8B949E">13.9 ms</tspan> <tspan fill="#484F58">│</tspan> <tspan fill="#34D399" font-weight="700">✓ PASS </tspan> <tspan fill="#484F58">│</tspan></text>
+
+    <text x="0" y="250" fill="#484F58">╰────────────┴──────────────────┴───────────────┴────────────────┴────────────┴─────────┴─────────╯</text>
+
+    <!-- Diagnostics -->
+    <text x="0" y="280" fill="#F87171" font-weight="700">Diagnostics:</text>
+    <text x="0" y="300"><tspan fill="#F87171">  ✗</tspan> <tspan fill="#C9D1D9">[unsafe @ after_effect] Ambiguous commit/checkpoint seam triggered duplicate side effect:</tspan></text>
+    <text x="0" y="318" fill="#C9D1D9">    'send-message-42' (+1 duplicate). Guard effects with a stable business operation ID.</text>
+
+    <!-- Summary -->
+    <text x="0" y="346"><tspan fill="#C9D1D9">Summary:</tspan> <tspan fill="#34D399" font-weight="700">5 passed</tspan><tspan fill="#C9D1D9">,</tspan> <tspan fill="#F87171" font-weight="700">1 failed</tspan> <tspan fill="#8B949E">(6 trials in 85.6 ms)</tspan></text>
+  </g>
+</svg>
