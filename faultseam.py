@@ -17,7 +17,7 @@ from contextlib import closing
 from pathlib import Path
 from typing import Any
 
-__version__ = "0.2.0"
+__version__ = "0.2.1"
 __all__ = [
     "CRASH",
     "STAGES",
@@ -220,7 +220,7 @@ def _cell_width(text: str) -> int:
 
 def _enable_windows_ansi() -> bool:
     """Enable VT100 escape sequence processing on Windows 10/11 consoles."""
-    if os.name != "nt":
+    if sys.platform != "win32":
         return True
     try:
         import ctypes
