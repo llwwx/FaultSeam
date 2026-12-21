@@ -128,6 +128,8 @@ def run_trial(
         or not all(isinstance(x, str) and x for x in expected_ops)
     ):
         raise ValueError("invalid stage or expected operation IDs")
+    if not command or not command[0]:
+        raise ValueError("worker command cannot be empty")
     if not math.isfinite(timeout) or timeout <= 0:
         raise ValueError("timeout must be finite and positive")
 
@@ -140,7 +142,6 @@ def run_trial(
                 list(command),
                 env=env,
                 capture_output=True,
-                text=True,
                 timeout=timeout,
             )
         except (OSError, subprocess.TimeoutExpired) as exc:
@@ -151,7 +152,8 @@ def run_trial(
                 "duration_ms": round((time.perf_counter() - t0) * 1000, 1),
             }
 
-        marker = f"FAULTSEAM_INJECTED:{stage}"
+        # The contract marker is ASCII. Worker diagnostic output may contain arbitrary bytes.
+        marker = f"FAULTSEAM_INJECTED:{stage}".encode("ascii")
         fired = first.returncode == CRASH and marker in first.stdout.splitlines()
         pre = sink.counts()
         if not fired:
@@ -171,7 +173,6 @@ def run_trial(
                 list(command),
                 env=env,
                 capture_output=True,
-                text=True,
                 timeout=timeout,
             )
         except (OSError, subprocess.TimeoutExpired) as exc:
@@ -475,7 +476,12 @@ def render_pretty_report(
         f"Summary: {', '.join(summary_parts)} "
         f"{pal.dim(f'({len(trials)} trials in {total_ms:.1f} ms)')}"
     )
-    return "\n".join(lines)
+    result = "\n".join(lines)
+    encoding = getattr(target, "encoding", None)
+    # Keep arbitrary operation names and command arguments printable even on ASCII consoles.
+    if encoding:
+        return result.encode(encoding, errors="backslashreplace").decode(encoding)
+    return result
 
 
 def _add_output_args(parser: argparse.ArgumentParser) -> None:

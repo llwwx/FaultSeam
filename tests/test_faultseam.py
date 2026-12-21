@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import io
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -121,6 +122,35 @@ class FaultSeamTests(unittest.TestCase):
         rendered = render_pretty_report(sample, no_color=True, stream=AsciiStream())
         self.assertIn("+--", rendered)
         self.assertIn("X FAIL", rendered)
+
+    def test_worker_binary_diagnostics_do_not_break_marker(self) -> None:
+        worker = (
+            "import os; from faultseam import Ledger, crash_at; "
+            "os.write(1, bytes([255, 254, 10])); "
+            "os.write(2, bytes([255, 254])); "
+            "db = Ledger(os.environ['FAULTSEAM_LEDGER']); "
+            "db.effect('op', idempotent=True); "
+            "crash_at('after_effect'); db.checkpoint('op')"
+        )
+        r = run_trial([sys.executable, "-c", worker], "after_effect", ["op"])
+        self.assertTrue(r["passed"], r)
+
+    def test_pretty_cli_with_ascii_encoding(self) -> None:
+        p = subprocess.run(
+            [sys.executable, "faultseam.py", "demo", "--pretty", "--no-color"],
+            cwd=ROOT,
+            env=dict(os.environ, PYTHONIOENCODING="ascii"),
+            capture_output=True,
+            text=True,
+            encoding="ascii",
+        )
+        self.assertEqual(p.returncode, 1, p.stderr)
+        self.assertIn("Summary: 5 passed, 1 failed", p.stdout)
+        self.assertNotIn("Traceback", p.stderr)
+
+    def test_empty_worker_command_is_invalid(self) -> None:
+        with self.assertRaisesRegex(ValueError, "worker command"):
+            run_trial([], "after_effect", ["op"])
 
     def test_probe_single_and_all_stages_with_example_harness(self) -> None:
         harness = str(ROOT / "examples" / "agent_tool_harness.py")
