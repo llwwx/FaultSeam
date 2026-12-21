@@ -1,3 +1,5 @@
+[![CI](https://github.com/llwwx/FaultSeam/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/llwwx/FaultSeam/actions/workflows/ci.yml)
+
 <div align="center">
 
 <img src="assets/banner.svg" alt="FaultSeam Banner" width="100%"/>
