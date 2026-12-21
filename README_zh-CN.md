@@ -1,8 +1,10 @@
 <div align="center">
 
-<img src="assets/banner.svg" alt="FaultSeam Banner" width="100%"/>
+<img src="assets/banner.svg" alt="FaultSeam Banner" width="840"/>
 
-<br/>
+**让真实进程崩溃测试揭示 Agent 重启后的重复副作用。**
+
+[![CI](https://github.com/llwwx/FaultSeam/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/llwwx/FaultSeam/actions/workflows/ci.yml)
 
 <a href="#快速上手"><img src="assets/badge-python.svg" alt="Python 3.10+" height="20"/></a>
 <a href="#快速上手"><img src="assets/badge-deps.svg" alt="Dependencies: 0" height="20"/></a>
@@ -26,6 +28,39 @@
 <img src="assets/terminal-demo.svg" alt="FaultSeam 终端运行效果" width="100%"/>
 </div>
 
+## 快速上手
+
+需要 **Python 3.10+** 和 Git。无需 API 密钥，克隆后直接运行，不必先安装依赖。
+
+```bash
+git clone https://github.com/llwwx/FaultSeam.git
+cd FaultSeam
+python faultseam.py demo --mode idempotent --pretty --no-color
+```
+
+终端会显示三个故障接缝均通过（每次运行耗时不同）：
+
+```text
+Summary: 3 passed (3 trials ...)
+```
+
+运行反例，验证工具能够主动发现问题：
+
+```bash
+python faultseam.py demo --pretty --no-color
+```
+
+预期退出码 **1**，汇总为 `5 passed, 1 failed`；只有无幂等保护的 `after_effect` 接缝出现 1 次重复副作用。该失败是预设反例，不能当作软件安装失败。
+
+如果希望使用独立命令（可选）:
+
+```bash
+python -m pip install .
+faultseam demo --mode idempotent
+```
+
+交互终端默认展示表格，管道输出或 `--json` 生成结构化 JSON；可在 CI 中依据退出码判定。
+
 ## 为什么需要 FaultSeam？
 
 在具备工具调用能力的 AI Agent 系统中，大多数执行框架都会引入超时重试或步骤检查点（Step Checkpointing）。然而常规的 `try/except` 模拟异常测试往往会漏掉最危险的真实故障窗口：
@@ -35,30 +70,6 @@
 3. **守护进程拉起新 Worker 恢复执行**，由于未读取到检查点，再次重放同一工具调用。
 
 如果你的执行器未携带幂等保护，或错误地使用了**单次尝试随机 UUID（Attempt ID）**而非**确定性业务操作 ID（Business Operation ID）**，重启后就会静默产生**重复副作用**。FaultSeam 通过真实的操作系统级子进程硬退出与本地原子 SQLite 测试账本，将这一模糊窗口完全隔离并自动化验证。
-
-## 快速上手
-
-仅需 **Python 3.10+** 标准库——无需任何大模型 API Key、外部服务或第三方依赖。
-
-```bash
-# 运行内置对比矩阵（由于 unsafe 对照组在中间窗口产生 2 次提交，该命令预期退出码为 1）
-python faultseam.py demo
-
-# 仅运行幂等保护正控组（3 个故障接缝全部通过，退出码为 0）
-python faultseam.py demo --mode idempotent
-
-# 运行完整单元测试套件
-python -m unittest discover -s tests -v
-```
-
-可选安装为本地命令行工具：
-
-```bash
-pip install .
-faultseam demo --mode idempotent
-```
-
-> **提示：** FaultSeam 在交互式终端（`TTY`）下会自动渲染彩色矩阵表格与失败诊断建议；在管道重定向（如 `faultseam demo | jq`）或传入 `--json` 时则自动输出标准 JSON，无缝兼容 CI 流水线。
 
 ## 工作原理
 
@@ -172,14 +183,23 @@ FaultSeam 坚持克制、诚实的工程边界声明：
 
 > **安全提示：** 请仅在本地可信测试命令与模拟账本（`Ledger`）上运行探针，切勿在探针脚本中直接连接真实的生产支付、邮件或外部线上数据库。
 
+## 常见问题
+
+- **退出码 1：**检查 JSON 中的 `duplicates`、`incomplete_checkpoints` 或 `error`；内置对照的失败是预期行为。
+- **没有发生注入：**Worker 必须读取 `FAULTSEAM_LEDGER`，在指定位置调用 `crash_at(stage)`。
+- **超时：**探针每次子进程运行默认超时 15 秒。可用 `--timeout` 调整，并检查 Worker 是否阻塞。
+- **中文终端与二进制日志：**探针捕获任意字节输出并匹配 ASCII 注入标记；用 `--json` 取得机器可读报告。
+
 ## 开发与测试
 
 ```bash
-pip install -e ".[dev]"
+python -m pip install -e ".[dev]"
 ruff check .
-mypy faultseam.py examples tests
+mypy faultseam.py examples tests/test_faultseam.py
 pytest
 ```
+
+贡献前请参阅 [贡献指南](CONTRIBUTING.md) 与 [更新日志](CHANGELOG.md)。提交修复时请提供最小本地复现用例和故障接缝。
 
 ## 开源许可
 

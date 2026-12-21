@@ -1,10 +1,10 @@
-[![CI](https://github.com/llwwx/FaultSeam/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/llwwx/FaultSeam/actions/workflows/ci.yml)
-
 <div align="center">
 
-<img src="assets/banner.svg" alt="FaultSeam Banner" width="100%"/>
+<img src="assets/banner.svg" alt="FaultSeam Banner" width="840"/>
 
-<br/>
+**Find duplicate tool effects before shipping agent recovery logic.**
+
+[![CI](https://github.com/llwwx/FaultSeam/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/llwwx/FaultSeam/actions/workflows/ci.yml)
 
 <a href="#quickstart"><img src="assets/badge-python.svg" alt="Python 3.10+" height="20"/></a>
 <a href="#quickstart"><img src="assets/badge-deps.svg" alt="Dependencies: 0" height="20"/></a>
@@ -28,6 +28,39 @@
 <img src="assets/terminal-demo.svg" alt="FaultSeam CLI Demo Output" width="100%"/>
 </div>
 
+## Quickstart
+
+Requires **Python 3.10+** and Git. Run from the checkout directly, without installation or API keys.
+
+```bash
+git clone https://github.com/llwwx/FaultSeam.git
+cd FaultSeam
+python faultseam.py demo --mode idempotent --pretty --no-color
+```
+
+The terminal reports three passed seams (timing varies by machine):
+
+```text
+Summary: 3 passed (3 trials ...)
+```
+
+Now run the positive and negative controls together:
+
+```bash
+python faultseam.py demo --pretty --no-color
+```
+
+Expected exit code **1**, with `5 passed, 1 failed`: the unsafe `after_effect` seam yields one duplicate effect. This negative control is intentional, not an installation failure.
+
+To install the CLI (optional):
+
+```bash
+python -m pip install .
+faultseam demo --mode idempotent
+```
+
+Interactive terminals show a matrix; redirected output or `--json` returns structured JSON. CI can gate on the exit code.
+
 ## Why FaultSeam?
 
 Most AI agent loops wrap tool calls in retry supervisors or durable step checkpoints. Unit tests with mocked exceptions rarely catch the hardest failure window in agent execution:
@@ -37,30 +70,6 @@ Most AI agent loops wrap tool calls in retry supervisors or durable step checkpo
 3. **The supervisor restarts the agent**, sees an incomplete step, and replays the tool call.
 
 If your harness keys mutations by **per-attempt UUID** (or omits idempotency keys altogether), recovery silently triggers **duplicate side effects**. FaultSeam isolates and proves how your local test harness behaves across all three fault seams using real subprocess termination and an atomic SQLite test sink.
-
-## Quickstart
-
-Requires **Python 3.10+** standard library only—no model API keys, external services, or third-party packages.
-
-```bash
-# Run the built-in comparison matrix (deliberately exits 1 because 'unsafe' double-writes!)
-python faultseam.py demo
-
-# Verify that the idempotent harness passes all 3 crash seams (exits 0)
-python faultseam.py demo --mode idempotent
-
-# Run the full test suite
-python -m unittest discover -s tests -v
-```
-
-Optional editable or local CLI installation:
-
-```bash
-pip install .
-faultseam demo --mode idempotent
-```
-
-> **Tip:** FaultSeam automatically renders a colorized Fault-Seam Matrix on interactive terminals (`TTY`) and emits clean, machine-readable JSON when piped (`faultseam demo | jq`) or invoked with `--json`.
 
 ## How It Works
 
@@ -174,14 +183,23 @@ FaultSeam is intentionally small, explicit, and honest about what it verifies:
 
 > **Safety Note:** Always run FaultSeam against trusted local test commands wired to fake sinks (`Ledger`), never against live production payment, messaging, or database endpoints.
 
+## Troubleshooting
+
+- **Exit 1:** inspect JSON fields `duplicates`, `incomplete_checkpoints` or `error`. The unsafe demo is supposed to fail.
+- **Injection did not fire:** read the `FAULTSEAM_LEDGER` variable in your worker and call `crash_at(stage)` for the selected seam.
+- **Timeout:** the default is 15 seconds per process; use `--timeout` and diagnose any worker blockage.
+- **Non-UTF-8 worker output:** the probe recognizes its ASCII injection marker independently of diagnostic encoding. Use `--json` for CI.
+
 ## Development & CI
 
 ```bash
-pip install -e ".[dev]"
+python -m pip install -e ".[dev]"
 ruff check .
-mypy faultseam.py examples tests
+mypy faultseam.py examples tests/test_faultseam.py
 pytest
 ```
+
+See [Contributing](CONTRIBUTING.md) and [Changelog](CHANGELOG.md). Bug reports are most useful with a minimal local worker and failing seam.
 
 ## License
 
