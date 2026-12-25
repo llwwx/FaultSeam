@@ -1,34 +1,32 @@
 <div align="center">
 
-<img src="assets/banner.svg" alt="FaultSeam Banner" width="840"/>
+<img src="assets/banner.svg" width="960" alt="FaultSeam · What happens after a worker restarts?">
 
-**Find duplicate tool effects before shipping agent recovery logic.**
+**Find duplicate tool calls in the gap between a committed write and its checkpoint.**
 
-[![CI](https://github.com/llwwx/FaultSeam/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/llwwx/FaultSeam/actions/workflows/ci.yml)
+<img src="assets/badges.svg" height="22" alt="FaultSeam 0.2.1 · Python · stdlib · Ruff">
 
-<a href="#quickstart"><img src="assets/badge-python.svg" alt="Python 3.10+" height="20"/></a>
-<a href="#quickstart"><img src="assets/badge-deps.svg" alt="Dependencies: 0" height="20"/></a>
-<a href="LICENSE"><img src="assets/badge-license.svg" alt="License: 0BSD" height="20"/></a>
-<a href="#development--ci"><img src="assets/badge-ruff.svg" alt="Code Style: Ruff" height="20"/></a>
-<a href="#development--ci"><img src="assets/badge-typing.svg" alt="Typing: Strict" height="20"/></a>
+**English** · [简体中文](README.zh-CN.md) · [CI](https://github.com/llwwx/FaultSeam/actions/workflows/ci.yml) · [License](LICENSE)
 
-<br/><br/>
-
-**English** · **[简体中文](README_zh-CN.md)**
-
-[Why FaultSeam?](#why-faultseam) · [Quickstart](#quickstart) · [How It Works](#how-it-works) · [Integrate Your Agent](#integrate-your-agent-harness) · [CLI & JSON Reference](#cli--json-reference) · [Scope & Non-Goals](#scope--non-goals)
+[Why FaultSeam?](#why-faultseam) · [Quick start](#quick-start) · [Reading the result](#reading-the-result) · [Input, output and exit codes](#input-output-and-exit-codes) · [Release checks](#release-checks)
 
 </div>
 
----
+## Why FaultSeam?
 
-**FaultSeam** is a zero-dependency process-crash and restart idempotency probe for local AI agent harnesses. It detects duplicate external side effects at the exact **fault seam** where a worker commits an action—such as charging an invoice, filing a ticket, or sending a message—and abruptly dies (`os._exit(73)`) before persisting its local checkpoint.
+Most AI agent loops wrap tool calls in retry supervisors or durable step checkpoints. Unit tests with mocked exceptions rarely catch the hardest failure window in agent execution:
 
-<div align="center">
-<img src="assets/terminal-demo.svg" alt="FaultSeam CLI Demo Output" width="100%"/>
-</div>
+1. **The external mutation succeeds** (an API call commits or a tool mutates state).
+2. **The worker process terminates abruptly** (`SIGKILL`, OOM kill, container eviction, power loss) *before* writing its step checkpoint.
+3. **The supervisor restarts the agent**, sees an incomplete step, and replays the tool call.
 
-## Quickstart
+If your harness keys mutations by **per-attempt UUID** (or omits idempotency keys altogether), recovery silently triggers **duplicate side effects**. FaultSeam isolates and proves how your local test harness behaves across all three fault seams using real subprocess termination and an atomic SQLite test sink.
+
+<p align="center">
+  <img src="assets/concept.svg" width="960" alt="One checkpoint can hide two committed effects">
+</p>
+
+## Quick start
 
 Requires **Python 3.10+** and Git. Run from the checkout directly, without installation or API keys.
 
@@ -61,21 +59,45 @@ faultseam demo --mode idempotent
 
 Interactive terminals show a matrix; redirected output or `--json` returns structured JSON. CI can gate on the exit code.
 
-## Why FaultSeam?
+<p align="center">
+  <img src="assets/demo.svg" width="960" alt="after_effect · retry comparison">
+</p>
 
-Most AI agent loops wrap tool calls in retry supervisors or durable step checkpoints. Unit tests with mocked exceptions rarely catch the hardest failure window in agent execution:
+The figure selects the `after_effect` trials. The full demo also covers `before_effect` and `after_checkpoint`.
 
-1. **The external mutation succeeds** (an API call commits or a tool mutates state).
-2. **The worker process terminates abruptly** (`SIGKILL`, OOM kill, container eviction, power loss) *before* writing its step checkpoint.
-3. **The supervisor restarts the agent**, sees an incomplete step, and replays the tool call.
+## Reading the result
 
-If your harness keys mutations by **per-attempt UUID** (or omits idempotency keys altogether), recovery silently triggers **duplicate side effects**. FaultSeam isolates and proves how your local test harness behaves across all three fault seams using real subprocess termination and an atomic SQLite test sink.
+Follow `send-message-42` across both processes. The unsafe worker exits cleanly on retry and still writes twice. Probe the two-step example with its own operation IDs.
+
+```python
+import sys
+from faultseam import run_trial
+
+trial = run_trial(
+    [sys.executable, "examples/agent_tool_harness.py"],
+    "after_effect",
+    ["charge-invoice-108", "send-receipt-108"],
+)
+assert trial["passed"], trial
+```
+
+After installing the package, this command can gate a CI job.
+
+```bash
+python faultseam.py demo --mode idempotent --json
+```
+
+## Input, output and exit codes
+
+| Item | Contract |
+| --- | --- |
+| `--expect` | Repeat for each distinct, nonempty business ID. |
+| `--timeout` | Finite positive seconds per process. |
+| `--json` | A single-stage probe returns an object. A sweep or demo returns an array. |
+
+`0` all trials passed · `1` at least one failure · `2` invalid arguments.
 
 ## How It Works
-
-<div align="center">
-<img src="assets/crash-window.svg" alt="Worker Execution Lifecycle and Injected Fault Seams" width="100%"/>
-</div>
 
 For every trial, `faultseam` creates an isolated temporary SQLite ledger (`FAULTSEAM_LEDGER`) and runs your local worker command **twice**:
 
@@ -200,6 +222,19 @@ pytest
 ```
 
 See [Contributing](CONTRIBUTING.md) and [Changelog](CHANGELOG.md). Bug reports are most useful with a minimal local worker and failing seam.
+
+## Release checks
+
+Run from a fresh checkout in an isolated environment. See the [workflow](.github/workflows/ci.yml) for the full platform matrix.
+
+```bash
+python -m pip install ".[dev]" build "ruff==0.17.8" "mypy==2.5.0"
+ruff check .
+ruff format --check .
+python -m unittest discover -s tests -v
+python -m build
+python tools/check_release.py dist
+```
 
 ## License
 

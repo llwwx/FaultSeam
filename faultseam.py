@@ -124,13 +124,14 @@ def run_trial(
     if (
         stage not in STAGES
         or not expected_ops
-        or len(set(expected_ops)) != len(expected_ops)
+        or isinstance(expected_ops, (str, bytes))
         or not all(isinstance(x, str) and x for x in expected_ops)
+        or len(set(expected_ops)) != len(expected_ops)
     ):
         raise ValueError("invalid stage or expected operation IDs")
-    if not command or not command[0]:
+    if isinstance(command, (str, bytes)) or not command or not command[0]:
         raise ValueError("worker command cannot be empty")
-    if not math.isfinite(timeout) or timeout <= 0:
+    if isinstance(timeout, bool) or not math.isfinite(timeout) or timeout <= 0:
         raise ValueError("timeout must be finite and positive")
 
     t0 = time.perf_counter()
@@ -564,9 +565,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             p.error("provide the worker command after --")
         stages = list(STAGES) if args.stage == "all" else [args.stage]
         try:
-            probe_results = [
-                run_trial(worker, stg, args.expect, args.timeout) for stg in stages
-            ]
+            probe_results = [run_trial(worker, stg, args.expect, args.timeout) for stg in stages]
         except ValueError as exc:
             p.error(str(exc))
 

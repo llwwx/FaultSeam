@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="558" height="22" viewBox="0 0 558 22" xml:lang="zh-CN" role="img" aria-labelledby="title">
+<title id="title">FaultSeam · Python 3.10+ · 运行依赖 标准库 · 版本 0.2.1 · Ruff 0.17.8 · 许可 0BSD</title>
+<rect x="0" y="0" width="111" height="22" rx="5" fill="#223045" stroke="none"/>
+<rect x="59" y="0" width="52" height="22" rx="5" fill="#83cbff" stroke="none"/>
+<rect x="59" y="0" width="5" height="22" rx="0" fill="#83cbff" stroke="none"/>
+<text x="29.5" y="15.6" font-family="Segoe UI, Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="12.4" fill="#f5f8ff" text-anchor="middle" font-weight="650">Python</text>
+<text x="85.0" y="15.6" font-family="Segoe UI, Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="12.5" fill="#0a1221" text-anchor="middle" font-weight="650">3.10+</text>
+<rect x="119" y="0" width="129" height="22" rx="5" fill="#223045" stroke="none"/>
+<rect x="189" y="0" width="59" height="22" rx="5" fill="#83cbff" stroke="none"/>
+<rect x="189" y="0" width="5" height="22" rx="0" fill="#83cbff" stroke="none"/>
+<text x="154.0" y="15.6" font-family="Segoe UI, Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="12.4" fill="#f5f8ff" text-anchor="middle" font-weight="650">运行依赖</text>
+<text x="218.5" y="15.6" font-family="Segoe UI, Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="12.5" fill="#0a1221" text-anchor="middle" font-weight="650">标准库</text>
+<rect x="256" y="0" width="93" height="22" rx="5" fill="#223045" stroke="none"/>
+<rect x="300" y="0" width="49" height="22" rx="5" fill="#83cbff" stroke="none"/>
+<rect x="300" y="0" width="5" height="22" rx="0" fill="#83cbff" stroke="none"/>
+<text x="278.0" y="15.6" font-family="Segoe UI, Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="12.4" fill="#f5f8ff" text-anchor="middle" font-weight="650">版本</text>
+<text x="324.5" y="15.6" font-family="Segoe UI, Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="12.5" fill="#0a1221" text-anchor="middle" font-weight="650">0.2.1</text>
+<rect x="357" y="0" width="97" height="22" rx="5" fill="#223045" stroke="none"/>
+<rect x="398" y="0" width="56" height="22" rx="5" fill="#83cbff" stroke="none"/>
+<rect x="398" y="0" width="5" height="22" rx="0" fill="#83cbff" stroke="none"/>
+<text x="377.5" y="15.6" font-family="Segoe UI, Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="12.4" fill="#f5f8ff" text-anchor="middle" font-weight="650">Ruff</text>
+<text x="426.0" y="15.6" font-family="Segoe UI, Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="12.5" fill="#0a1221" text-anchor="middle" font-weight="650">0.17.8</text>
+<rect x="462" y="0" width="96" height="22" rx="5" fill="#223045" stroke="none"/>
+<rect x="506" y="0" width="52" height="22" rx="5" fill="#83cbff" stroke="none"/>
+<rect x="506" y="0" width="5" height="22" rx="0" fill="#83cbff" stroke="none"/>
+<text x="484.0" y="15.6" font-family="Segoe UI, Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="12.4" fill="#f5f8ff" text-anchor="middle" font-weight="650">许可</text>
+<text x="532.0" y="15.6" font-family="Segoe UI, Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="12.5" fill="#0a1221" text-anchor="middle" font-weight="650">0BSD</text>
+</svg>
