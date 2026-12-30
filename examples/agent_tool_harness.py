@@ -46,27 +46,29 @@ def run_agent_turn(ledger: Ledger, *, unsafe: bool = False) -> None:
         ToolCall(step_name="charge-invoice", workflow_id="108"),
         ToolCall(step_name="send-receipt", workflow_id="108"),
     ]
+    # Untargeted probes keep the original first-write / final-checkpoint demo.
+    targeted = "FAULTSEAM_TARGET" in os.environ
     for idx, call in enumerate(plan):
         stable_op = call.idempotency_key(broken_attempt_key=False)
         if ledger.completed(stable_op):
             continue
 
         # Fault seam 1: worker dies before calling external tool.
-        if idx == 0:
-            crash_at("before_effect")
+        if targeted or idx == 0:
+            crash_at("before_effect", stable_op)
 
         # Execute simulated external tool mutation.
         ledger.effect(stable_op, idempotent=not unsafe)
 
         # Fault seam 2: tool committed, but worker dies before checkpointing!
-        if idx == 0:
-            crash_at("after_effect")
+        if targeted or idx == 0:
+            crash_at("after_effect", stable_op)
 
         ledger.checkpoint(stable_op)
 
         # Fault seam 3: checkpoint saved, worker dies before clean shutdown.
-        if idx == len(plan) - 1:
-            crash_at("after_checkpoint")
+        if targeted or idx == len(plan) - 1:
+            crash_at("after_checkpoint", stable_op)
 
 
 def main() -> int:

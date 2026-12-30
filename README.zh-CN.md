@@ -12,6 +12,18 @@
 
 </div>
 
+**一分钟验证多步重试** · 已经扣款，发送回执后进程崩溃，重启会不会再发一遍？在仓库根目录用 Python 3.10+ 运行内置示例。数据写入临时 SQLite 账本。表格下方会出现这一行。
+
+```bash
+python faultseam.py probe --stage after_effect --target send-receipt-108 --expect charge-invoice-108 --expect send-receipt-108 --pretty --no-color -- python examples/agent_tool_harness.py
+```
+
+```text
+Target "send-receipt-108" @ after_effect: effects=1, checkpoint=no, window=verified
+```
+
+退出 `0` 表示恢复后扣款和回执各有一条记录。仅对接可信的本地测试进程与模拟写入端。在命令末尾追加 `--unsafe`，即可复现重复发送回执，退出 `1`。
+
 ## 为什么需要 FaultSeam？
 
 在具备工具调用能力的 AI Agent 系统中，大多数执行框架都会引入超时重试或步骤检查点（Step Checkpointing）。然而常规的 `try/except` 模拟异常测试往往会漏掉最危险的真实故障窗口：
@@ -92,6 +104,7 @@ python faultseam.py demo --mode idempotent --json
 | 项目 | 约束 |
 | --- | --- |
 | `--expect` | 每个非空业务标识传一次，不得重复。 |
+| `--target OP_ID` | 选择一个预期操作，重启前核验它的故障窗口。 |
 | `--timeout` | 每个进程的秒数上限，必须为有限正数。 |
 | `--json` | 单个阶段的 probe 输出对象，遍历所有阶段或运行 demo 时输出数组。 |
 
@@ -155,6 +168,12 @@ python faultseam.py probe --stage all \
   --expect send-receipt-108 \
   -- python examples/agent_tool_harness.py --unsafe
 ```
+
+### 核验后续操作的故障窗口
+
+用 `--target OP_ID` 选择一个已在 `--expect` 中声明的操作，Python 对应 `run_trial(..., target=op)`。在每个操作的三个位置分别调用 `crash_at("before_effect", op)`、`crash_at("after_effect", op)` 和 `crash_at("after_checkpoint", op)`。不指定目标时仍在该阶段第一次命中时终止。指定后，只有操作标识匹配才能触发，未标注操作的钩子不会通过检查。
+
+首轮进程收到 `FAULTSEAM_TARGET`，注入标记追加经 JSON 编码的操作标识。确认注入后，探针在**重启前**读取账本，记录 `target`、`target_before_resume` 和 `window_verified`。三个阶段依次要求（写入次数，检查点是否保存）为 `(0, false)`、`(1, false)`、`(1, true)`。即使最终次数正确，钩子错位也会判为失败。恢复时移除两个注入变量。不同目标需要分次验证。检查覆盖指定操作和最终账本，无法由此推断其他操作的中间执行顺序。
 
 ## 命令行与 JSON 规范
 

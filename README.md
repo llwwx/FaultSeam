@@ -12,6 +12,18 @@
 
 </div>
 
+**One minute from a checkout** · Can a receipt be retried safely after charging the invoice? Python 3.10+ runs the bundled worker against a disposable SQLite ledger. Look for this line below the table.
+
+```bash
+python faultseam.py probe --stage after_effect --target send-receipt-108 --expect charge-invoice-108 --expect send-receipt-108 --pretty --no-color -- python examples/agent_tool_harness.py
+```
+
+```text
+Target "send-receipt-108" @ after_effect: effects=1, checkpoint=no, window=verified
+```
+
+Exit `0` means recovery left exactly one charge and one receipt. Use trusted local workers with fake sinks only. Add `--unsafe` at the end to reproduce a duplicate receipt and exit `1`.
+
 ## Why FaultSeam?
 
 Most AI agent loops wrap tool calls in retry supervisors or durable step checkpoints. Unit tests with mocked exceptions rarely catch the hardest failure window in agent execution:
@@ -156,6 +168,12 @@ python faultseam.py probe --stage all \
   -- python examples/agent_tool_harness.py --unsafe
 ```
 
+### Verify a later operation
+
+Pass `--target OP_ID` (Python API `run_trial(..., target=op)`) with one of the `--expect` IDs. Put `crash_at("before_effect", op)`, `crash_at("after_effect", op)` and `crash_at("after_checkpoint", op)` around each operation. Without a target, the first hook for that stage still fires. With one, only its matching hook fires. An unlabelled hook cannot satisfy this check.
+
+The first process receives `FAULTSEAM_TARGET`. The marker appends the JSON-quoted ID. The probe reads the ledger **before** launching recovery and records `target`, `target_before_resume` and `window_verified` after a confirmed injection. For the three stages in order, expected (effects, checkpoint) pairs are `(0, false)`, `(1, false)`, `(1, true)`. A misplaced hook fails even if the final counts are correct. Recovery runs with both injection variables removed. Each target needs a separate trial. The check covers the named operation and the final ledger, without tracing intermediate ordering of other operations.
+
 ## CLI & JSON Reference
 
 ### Commands & Flags
@@ -167,6 +185,7 @@ python faultseam.py probe --stage all \
 | `faultseam probe ... -- <cmd>` | Execute a custom local worker command across one or all fault seams. |
 | `--stage {all,before_effect,after_effect,after_checkpoint}` | Target fault seam (`all` sweeps every seam in order). |
 | `--expect OP_ID` | Expected business operation ID (repeatable for multi-step workflows). |
+| `--target OP_ID` | Select one expected operation and verify its crash window before recovery. |
 | `--timeout SECONDS` | Per-subprocess execution timeout in seconds (default: `15`). |
 | `--format {auto,pretty,json}` | Output format; `--pretty` and `--json` are shorthand aliases. |
 | `--no-color` | Disable ANSI escape codes (also respects `NO_COLOR=1`). |

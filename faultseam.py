@@ -85,11 +85,38 @@ class Ledger:
             return {str(op) for (op,) in rows}
 
 
-def crash_at(stage: str) -> None:
-    """Worker fault seam: exits abruptly via ``os._exit(73)`` when armed by probe."""
-    if os.environ.get("FAULTSEAM_STAGE") == stage:
-        print(f"FAULTSEAM_INJECTED:{stage}", flush=True)
-        os._exit(CRASH)
+def _marker(stage: str, target: str | None) -> str:
+    suffix = "" if target is None else ":" + json.dumps(target, ensure_ascii=True)
+    return f"FAULTSEAM_INJECTED:{stage}{suffix}"
+
+
+def crash_at(stage: str, op: str | None = None) -> None:
+    """Exit on the selected seam, optionally restricted to one business operation."""
+    if os.environ.get("FAULTSEAM_STAGE") != stage:
+        return
+    target = os.environ.get("FAULTSEAM_TARGET")
+    if target is not None and op != target:
+        return
+    print(_marker(stage, target), flush=True)
+    os._exit(CRASH)
+
+
+def _check_window(
+    stage: str,
+    target: str,
+    counts: dict[str, int],
+    checkpoints: set[str],
+) -> dict[str, Any]:
+    """Verify that a hook really lies on the requested side of both commits."""
+    expected_count = 0 if stage == "before_effect" else 1
+    expected_saved = stage == "after_checkpoint"
+    count = counts.get(target, 0)
+    saved = target in checkpoints
+    return {
+        "target": target,
+        "target_before_resume": {"effects": count, "checkpoint": saved},
+        "window_verified": count == expected_count and saved == expected_saved,
+    }
 
 
 seam_at = crash_at
@@ -113,6 +140,8 @@ def run_trial(
     stage: str,
     expected_ops: Sequence[str],
     timeout: float = 15,
+    *,
+    target: str | None = None,
 ) -> dict[str, Any]:
     """Run an explicitly provided local worker twice against a fresh simulated ledger.
 
@@ -120,6 +149,8 @@ def run_trial(
     and calls ``crash_at(stage)``. The first process must exit ``73`` with the injected
     marker on stdout. The second process runs with fault injection disabled and must
     converge to exactly one committed effect and a saved checkpoint per expected op.
+    With target set, the worker must use crash_at(stage, op). The parent verifies
+    the target's ledger state before restarting, even when recovery would pass.
     """
     if (
         stage not in STAGES
@@ -129,6 +160,10 @@ def run_trial(
         or len(set(expected_ops)) != len(expected_ops)
     ):
         raise ValueError("invalid stage or expected operation IDs")
+    if target is not None and (
+        not isinstance(target, str) or target not in expected_ops or "\x00" in target
+    ):
+        raise ValueError("target must be an expected operation ID without NUL")
     if isinstance(command, (str, bytes)) or not command or not command[0]:
         raise ValueError("worker command cannot be empty")
     if isinstance(timeout, bool) or not math.isfinite(timeout) or timeout <= 0:
@@ -138,6 +173,11 @@ def run_trial(
     with tempfile.TemporaryDirectory(prefix="faultseam-") as tmp:
         sink = Ledger(Path(tmp) / "ledger.sqlite")
         env = dict(os.environ, FAULTSEAM_LEDGER=sink.path, FAULTSEAM_STAGE=stage)
+        env.pop("FAULTSEAM_TARGET", None)
+        evidence: dict[str, Any] = {}
+        if target is not None:
+            env["FAULTSEAM_TARGET"] = target
+            evidence["target"] = target
         try:
             first = subprocess.run(
                 list(command),
@@ -147,6 +187,7 @@ def run_trial(
             )
         except (OSError, subprocess.TimeoutExpired) as exc:
             return {
+                **evidence,
                 "stage": stage,
                 "passed": False,
                 "error": f"first run: {exc}",
@@ -154,11 +195,12 @@ def run_trial(
             }
 
         # The contract marker is ASCII. Worker diagnostic output may contain arbitrary bytes.
-        marker = f"FAULTSEAM_INJECTED:{stage}".encode("ascii")
+        marker = _marker(stage, target).encode("ascii")
         fired = first.returncode == CRASH and marker in first.stdout.splitlines()
         pre = sink.counts()
         if not fired:
             return {
+                **evidence,
                 "stage": stage,
                 "passed": False,
                 "injected": False,
@@ -168,7 +210,10 @@ def run_trial(
                 "duration_ms": round((time.perf_counter() - t0) * 1000, 1),
             }
 
+        if target is not None:
+            evidence.update(_check_window(stage, target, pre, sink.checkpoints()))
         env.pop("FAULTSEAM_STAGE", None)
+        env.pop("FAULTSEAM_TARGET", None)
         try:
             second = subprocess.run(
                 list(command),
@@ -178,6 +223,7 @@ def run_trial(
             )
         except (OSError, subprocess.TimeoutExpired) as exc:
             return {
+                **evidence,
                 "stage": stage,
                 "passed": False,
                 "injected": True,
@@ -187,10 +233,17 @@ def run_trial(
 
         post = sink.counts()
         expected = {op: 1 for op in expected_ops}
-        incomplete = [op for op in expected_ops if not sink.completed(op)]
+        checkpoints = sink.checkpoints()
+        incomplete = [op for op in expected_ops if op not in checkpoints]
         duplicates = {op: count - 1 for op, count in post.items() if count > 1}
-        passed = second.returncode == 0 and post == expected and not incomplete
+        passed = (
+            second.returncode == 0
+            and post == expected
+            and not incomplete
+            and evidence.get("window_verified", True)
+        )
         return {
+            **evidence,
             "stage": stage,
             "passed": passed,
             "injected": True,
@@ -313,8 +366,12 @@ def _format_effect_delta(trial: dict[str, Any], arrow: str) -> str:
 
 def _diagnose_failure(trial: dict[str, Any]) -> str:
     label = f"{trial.get('mode', 'probe')} @ {trial['stage']}"
+    if "target" in trial:
+        label += " / " + json.dumps(trial["target"])
     if "error" in trial:
         return f"[{label}] {trial['error']}"
+    if trial.get("window_verified") is False:
+        return f"[{label}] Check the position of crash_at relative to effect and checkpoint."
     duplicates = trial.get("duplicates") or {}
     if duplicates:
         items = ", ".join(f"'{op}' (+{n} duplicate)" for op, n in duplicates.items())
@@ -459,6 +516,15 @@ def render_pretty_report(
 
     lines.append(_rule(bl, bj, br))
 
+    for trial in trials:
+        if "target_before_resume" in trial:
+            before = trial["target_before_resume"]
+            checkpoint = "yes" if before["checkpoint"] else "no"
+            state = "verified" if trial["window_verified"] else "mismatch"
+            lines.append(
+                f"Target {json.dumps(trial['target'])} @ {trial['stage']}: "
+                f"effects={before['effects']}, checkpoint={checkpoint}, window={state}"
+            )
     failures = [t for t in trials if not t.get("passed")]
     if failures:
         lines.append("")
@@ -546,6 +612,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     r.add_argument("--stage", choices=["all", *STAGES], required=True)
     r.add_argument("--expect", action="append", required=True, metavar="OP_ID")
     r.add_argument("--timeout", type=float, default=15)
+    r.add_argument(
+        "--target",
+        metavar="OP_ID",
+        help="arm only crash_at(stage, OP_ID) and verify its pre-recovery ledger state",
+    )
     _add_output_args(r)
     r.add_argument("worker", nargs=argparse.REMAINDER)
 
@@ -565,7 +636,10 @@ def main(argv: Sequence[str] | None = None) -> int:
             p.error("provide the worker command after --")
         stages = list(STAGES) if args.stage == "all" else [args.stage]
         try:
-            probe_results = [run_trial(worker, stg, args.expect, args.timeout) for stg in stages]
+            probe_results = [
+                run_trial(worker, stg, args.expect, args.timeout, target=args.target)
+                for stg in stages
+            ]
         except ValueError as exc:
             p.error(str(exc))
 
