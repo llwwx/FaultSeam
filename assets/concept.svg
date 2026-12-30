@@ -1,36 +1,40 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="336" viewBox="0 0 960 336" xml:lang="en" role="img" aria-labelledby="title">
-<title id="title">FaultSeam · One checkpoint can hide two committed effects</title>
+<svg xml:lang="en" xmlns="http://www.w3.org/2000/svg" width="960" height="336" viewBox="0 0 960 336" role="img" aria-labelledby="title desc">
+<title id="title">A successful restart can still duplicate a write</title>
+<desc id="desc">A successful restart can still duplicate a write</desc>
 <defs>
-<linearGradient id="base" x1="0" y1="0" x2="1" y2="1">
-<stop stop-color="#101d31"/><stop offset="1" stop-color="#0a1221"/>
-</linearGradient>
-<radialGradient id="light" cx="0.75" cy="0.25" r="0.8">
-<stop stop-color="#83cbff" stop-opacity=".13"/><stop offset="1" stop-color="#83cbff" stop-opacity="0"/>
-</radialGradient>
 </defs>
-<rect x="0.5" y="0.5" width="959" height="335" rx="18" fill="url(#base)" stroke="#314257"/>
-<rect x="1" y="1" width="958" height="334" rx="18" fill="url(#light)" stroke="none"/>
-<text x="32" y="43" font-family="Segoe UI, Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="25" fill="#f5f8ff" text-anchor="start" font-weight="650">One checkpoint can hide two committed effects</text>
-<text x="35" y="89" font-family="Segoe UI, Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="15" fill="#83cbff" text-anchor="start" font-weight="650">Worker</text>
-<text x="295" y="89" font-family="Segoe UI, Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="15" fill="#83cbff" text-anchor="start" font-weight="650">Effects before → after</text>
-<text x="606" y="89" font-family="Segoe UI, Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="15" fill="#83cbff" text-anchor="start" font-weight="650">Ledger after recovery</text>
-<path d="M34 102H926" fill="none" stroke="#314257" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
-<rect x="32" y="115" width="208" height="60" rx="9" fill="#16273b" stroke="#314257"/>
-<text x="136" y="151" font-family="Segoe UI, Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" fill="#f5f8ff" text-anchor="middle" font-weight="650">unsafe</text>
-<path d="M251 145h28m-6 -6l6 6 -6 6" fill="none" stroke="#88a4c1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M561 145h28m-6 -6l6 6 -6 6" fill="none" stroke="#88a4c1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="295" y="151" font-family="Consolas, Liberation Mono, Menlo, DejaVu Sans Mono, Microsoft YaHei, monospace" font-size="18" fill="#f5f8ff" text-anchor="start" font-weight="400">1 → 2</text>
-<rect x="606" y="115" width="319" height="60" rx="9" fill="#ffad86" stroke="none" fill-opacity=".08"/>
-<rect x="606" y="122" width="3" height="46" rx="1.5" fill="#ffad86" stroke="none"/>
-<text x="626" y="151" font-family="Segoe UI, Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" fill="#ffad86" text-anchor="start" font-weight="650">+1 duplicate</text>
-<rect x="32" y="194" width="208" height="60" rx="9" fill="#16273b" stroke="#314257"/>
-<text x="136" y="230" font-family="Segoe UI, Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" fill="#f5f8ff" text-anchor="middle" font-weight="650">idempotent</text>
-<path d="M251 224h28m-6 -6l6 6 -6 6" fill="none" stroke="#88a4c1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M561 224h28m-6 -6l6 6 -6 6" fill="none" stroke="#88a4c1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="295" y="230" font-family="Consolas, Liberation Mono, Menlo, DejaVu Sans Mono, Microsoft YaHei, monospace" font-size="18" fill="#f5f8ff" text-anchor="start" font-weight="400">1 → 1</text>
-<rect x="606" y="194" width="319" height="60" rx="9" fill="#68e4bb" stroke="none" fill-opacity=".08"/>
-<rect x="606" y="201" width="3" height="46" rx="1.5" fill="#68e4bb" stroke="none"/>
-<text x="626" y="230" font-family="Segoe UI, Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" fill="#68e4bb" text-anchor="start" font-weight="650">1 saved effect</text>
-<path d="M34 273H926" fill="none" stroke="#314257" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="34" y="309" font-family="Segoe UI, Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" fill="#aec3db" text-anchor="start" font-weight="400">Both workers resume with code 0. The final ledger distinguishes the two behaviors.</text>
+<g xml:space="preserve">
+<rect x="0" y="0" width="960" height="336" rx="0" fill="#f9f6ef"/>
+<text x="29" y="45" font-size="29" fill="#0e0e0e" font-weight="550" font-family="Georgia,'Times New Roman','Songti SC','Noto Serif CJK SC','Microsoft YaHei',serif" text-anchor="start">What survived the restart?</text>
+<text x="930" y="44" font-size="17" fill="#655f56" font-weight="500" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="end">send-message-42</text>
+<text x="31" y="98" font-size="17" fill="#655f56" font-weight="600" font-family="'Segoe UI','Helvetica Neue',Arial,'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" text-anchor="start">Mode</text>
+<text x="238" y="98" font-size="17" fill="#655f56" font-weight="600" font-family="'Segoe UI','Helvetica Neue',Arial,'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" text-anchor="start">Process exits</text>
+<text x="438" y="98" font-size="17" fill="#655f56" font-weight="600" font-family="'Segoe UI','Helvetica Neue',Arial,'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" text-anchor="start">Before</text>
+<text x="615" y="98" font-size="17" fill="#655f56" font-weight="600" font-family="'Segoe UI','Helvetica Neue',Arial,'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" text-anchor="start">After</text>
+<text x="792" y="98" font-size="17" fill="#655f56" font-weight="600" font-family="'Segoe UI','Helvetica Neue',Arial,'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" text-anchor="start">Duplicates</text>
+<line x1="30" y1="118" x2="928" y2="118" stroke="#d3cfc4" stroke-width="1"/>
+<text x="31" y="160" font-size="19" fill="#0e0e0e" font-weight="600" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="start">unsafe</text>
+<text x="239" y="160" font-size="19" fill="#0e0e0e" font-weight="600" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="start">73 → 0</text>
+<text x="442" y="163" font-size="26" fill="#155337" font-weight="600" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="start">1</text>
+<rect x="477" y="142" width="28" height="22" rx="2" fill="none" stroke="#155337" stroke-width="1.6"/>
+<path d="M477 143 l14 12 l14 -12" fill="none" stroke="#155337" stroke-width="1.5"/>
+<text x="625" y="163" font-size="26" fill="#9e3111" font-weight="600" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="start">2</text>
+<rect x="660" y="142" width="28" height="22" rx="2" fill="none" stroke="#9e3111" stroke-width="1.6"/>
+<path d="M660 143 l14 12 l14 -12" fill="none" stroke="#9e3111" stroke-width="1.5"/>
+<rect x="694" y="142" width="28" height="22" rx="2" fill="none" stroke="#9e3111" stroke-width="1.6"/>
+<path d="M694 143 l14 12 l14 -12" fill="none" stroke="#9e3111" stroke-width="1.5"/>
+<text x="812" y="163" font-size="26" fill="#9e3111" font-weight="600" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="start">1</text>
+<line x1="30" y1="198" x2="928" y2="198" stroke="#d3cfc4" stroke-width="1"/>
+<text x="31" y="240" font-size="19" fill="#0e0e0e" font-weight="600" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="start">idempotent</text>
+<text x="239" y="240" font-size="19" fill="#0e0e0e" font-weight="600" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="start">73 → 0</text>
+<text x="442" y="243" font-size="26" fill="#155337" font-weight="600" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="start">1</text>
+<rect x="477" y="222" width="28" height="22" rx="2" fill="none" stroke="#155337" stroke-width="1.6"/>
+<path d="M477 223 l14 12 l14 -12" fill="none" stroke="#155337" stroke-width="1.5"/>
+<text x="625" y="243" font-size="26" fill="#155337" font-weight="600" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="start">1</text>
+<rect x="660" y="222" width="28" height="22" rx="2" fill="none" stroke="#155337" stroke-width="1.6"/>
+<path d="M660 223 l14 12 l14 -12" fill="none" stroke="#155337" stroke-width="1.5"/>
+<text x="812" y="243" font-size="26" fill="#155337" font-weight="600" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="start">0</text>
+<line x1="30" y1="272" x2="928" y2="272" stroke="#d3cfc4" stroke-width="1"/>
+<text x="29" y="311" font-size="19" fill="#0e0e0e" font-weight="550" font-family="'Segoe UI','Helvetica Neue',Arial,'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" text-anchor="start">Both restarts exit 0. Only the idempotent retry leaves a single write.</text>
+</g>
 </svg>

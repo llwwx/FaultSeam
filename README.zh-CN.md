@@ -1,18 +1,16 @@
 <div align="center">
 
-<img src="assets/banner.zh-CN.svg" width="960" alt="FaultSeam · 进程重启后，一次操作会执行几次？">
-
-**在写入已提交、检查点尚未保存时中断进程，检查重试是否重复执行。**
-
-<img src="assets/badges.zh-CN.svg" height="22" alt="FaultSeam 0.2.1 · Python · 标准库 · Ruff">
-
 [English](README.md) · **简体中文** · [CI](https://github.com/llwwx/FaultSeam/actions/workflows/ci.yml) · [许可](LICENSE)
-
-[为什么需要 FaultSeam？](#为什么需要-faultseam) · [快速上手](#快速上手) · [解读结果](#解读结果) · [输入、输出与退出码](#输入输出与退出码) · [发布前验证](#发布前验证)
 
 </div>
 
-**一分钟验证多步重试** · 已经扣款，发送回执后进程崩溃，重启会不会再发一遍？在仓库根目录用 Python 3.10+ 运行内置示例。数据写入临时 SQLite 账本。表格下方会出现这一行。
+<p align="center"><img src="assets/banner.zh-CN.svg" alt="一次扣款在不安全的重试后可能对应两份回执。" width="960"></p>
+
+<h1 align="center">FaultSeam</h1>
+
+<p align="center"><strong>本地进程中断又重试，核对账本里最终留下几次写入。</strong></p>
+
+**一分钟验证多步重试** · 模拟发出回执后、保存检查点前进程中断。在仓库根目录用 Python 3.10+ 运行示例，数据写入临时 SQLite 账本。表格下方会出现这一行。
 
 ```bash
 python faultseam.py probe --stage after_effect --target send-receipt-108 --expect charge-invoice-108 --expect send-receipt-108 --pretty --no-color -- python examples/agent_tool_harness.py
@@ -23,6 +21,10 @@ Target "send-receipt-108" @ after_effect: effects=1, checkpoint=no, window=verif
 ```
 
 退出 `0` 表示恢复后扣款和回执各有一条记录。仅对接可信的本地测试进程与模拟写入端。在命令末尾追加 `--unsafe`，即可复现重复发送回执，退出 `1`。
+
+<p align="center"><img src="assets/badges.zh-CN.svg" width="566" alt="FaultSeam 0.2.1 · Python · 标准库 · Ruff"></p>
+
+[为什么需要 FaultSeam？](#为什么需要-faultseam) · [快速上手](#快速上手) · [解读结果](#解读结果) · [输入、输出与退出码](#输入输出与退出码) · [发布前验证](#发布前验证)
 
 ## 为什么需要 FaultSeam？
 
@@ -35,7 +37,7 @@ Target "send-receipt-108" @ after_effect: effects=1, checkpoint=no, window=verif
 如果你的执行器未携带幂等保护，或错误地使用了**单次尝试随机 UUID（Attempt ID）**而非**确定性业务操作 ID（Business Operation ID）**，重启后就会静默产生**重复副作用**。FaultSeam 通过真实的操作系统级子进程硬退出与本地原子 SQLite 测试账本，将这一模糊窗口完全隔离并自动化验证。
 
 <p align="center">
-  <img src="assets/concept.zh-CN.svg" width="960" alt="同一个检查点，可能对应两次已提交的操作">
+  <img src="assets/concept.zh-CN.svg" width="960" alt="在 send-message-42 示例中，只有不安全的重试重复写入了模拟消息。">
 </p>
 
 ## 快速上手
@@ -72,7 +74,7 @@ faultseam demo --mode idempotent
 交互终端默认展示表格，管道输出或 `--json` 生成结构化 JSON；可在 CI 中依据退出码判定。
 
 <p align="center">
-  <img src="assets/demo.zh-CN.svg" width="960" alt="after_effect · 比较两种重试方式">
+  <img src="assets/demo.zh-CN.svg" width="960" alt="对照演示发现一次重复写入。单独运行幂等模式可通过。">
 </p>
 
 图中只运行 `after_effect`。完整演示还会检查 `before_effect` 与 `after_checkpoint`。

@@ -1,18 +1,16 @@
 <div align="center">
 
-<img src="assets/banner.svg" width="960" alt="FaultSeam · What happens after a worker restarts?">
-
-**Find duplicate tool calls in the gap between a committed write and its checkpoint.**
-
-<img src="assets/badges.svg" height="22" alt="FaultSeam 0.2.1 · Python · stdlib · Ruff">
-
 **English** · [简体中文](README.zh-CN.md) · [CI](https://github.com/llwwx/FaultSeam/actions/workflows/ci.yml) · [License](LICENSE)
-
-[Why FaultSeam?](#why-faultseam) · [Quick start](#quick-start) · [Reading the result](#reading-the-result) · [Input, output and exit codes](#input-output-and-exit-codes) · [Release checks](#release-checks)
 
 </div>
 
-**One minute from a checkout** · Can a receipt be retried safely after charging the invoice? Python 3.10+ runs the bundled worker against a disposable SQLite ledger. Look for this line below the table.
+<p align="center"><img src="assets/banner.svg" alt="An unsafe retry can send a second receipt for the same charge." width="960"></p>
+
+<h1 align="center">FaultSeam</h1>
+
+<p align="center"><strong>Count the writes left behind when a local worker crashes and retries.</strong></p>
+
+**One minute from a checkout** · Simulate a crash after the receipt was sent but before the worker saved its checkpoint. Python 3.10+ runs the example against a disposable SQLite ledger. Find this line below the table.
 
 ```bash
 python faultseam.py probe --stage after_effect --target send-receipt-108 --expect charge-invoice-108 --expect send-receipt-108 --pretty --no-color -- python examples/agent_tool_harness.py
@@ -23,6 +21,10 @@ Target "send-receipt-108" @ after_effect: effects=1, checkpoint=no, window=verif
 ```
 
 Exit `0` means recovery left exactly one charge and one receipt. Use trusted local workers with fake sinks only. Add `--unsafe` at the end to reproduce a duplicate receipt and exit `1`.
+
+<p align="center"><img src="assets/badges.svg" width="635" alt="FaultSeam 0.2.1 · Python · stdlib · Ruff"></p>
+
+[Why FaultSeam?](#why-faultseam) · [Quick start](#quick-start) · [Reading the result](#reading-the-result) · [Input, output and exit codes](#input-output-and-exit-codes) · [Release checks](#release-checks)
 
 ## Why FaultSeam?
 
@@ -35,7 +37,7 @@ Most AI agent loops wrap tool calls in retry supervisors or durable step checkpo
 If your harness keys mutations by **per-attempt UUID** (or omits idempotency keys altogether), recovery silently triggers **duplicate side effects**. FaultSeam isolates and proves how your local test harness behaves across all three fault seams using real subprocess termination and an atomic SQLite test sink.
 
 <p align="center">
-  <img src="assets/concept.svg" width="960" alt="One checkpoint can hide two committed effects">
+  <img src="assets/concept.svg" width="960" alt="In the send-message-42 demo, only the unsafe mode duplicates the simulated message.">
 </p>
 
 ## Quick start
@@ -72,7 +74,7 @@ faultseam demo --mode idempotent
 Interactive terminals show a matrix; redirected output or `--json` returns structured JSON. CI can gate on the exit code.
 
 <p align="center">
-  <img src="assets/demo.svg" width="960" alt="after_effect · retry comparison">
+  <img src="assets/demo.svg" width="960" alt="The comparison finds one duplicate. The idempotent run passes on its own.">
 </p>
 
 The figure selects the `after_effect` trials. The full demo also covers `before_effect` and `after_checkpoint`.

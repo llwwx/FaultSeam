@@ -1,28 +1,23 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="592" height="22" viewBox="0 0 592 22" xml:lang="en" role="img" aria-labelledby="title">
-<title id="title">FaultSeam · Python 3.10+ · Runtime stdlib · Version 0.2.1 · Ruff 0.17.8 · License 0BSD</title>
-<rect x="0" y="0" width="111" height="22" rx="5" fill="#223045" stroke="none"/>
-<rect x="59" y="0" width="52" height="22" rx="5" fill="#83cbff" stroke="none"/>
-<rect x="59" y="0" width="5" height="22" rx="0" fill="#83cbff" stroke="none"/>
-<text x="29.5" y="15.6" font-family="Segoe UI, Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="12.4" fill="#f5f8ff" text-anchor="middle" font-weight="650">Python</text>
-<text x="85.0" y="15.6" font-family="Segoe UI, Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="12.5" fill="#0a1221" text-anchor="middle" font-weight="650">3.10+</text>
-<rect x="119" y="0" width="119" height="22" rx="5" fill="#223045" stroke="none"/>
-<rect x="185" y="0" width="53" height="22" rx="5" fill="#83cbff" stroke="none"/>
-<rect x="185" y="0" width="5" height="22" rx="0" fill="#83cbff" stroke="none"/>
-<text x="152.0" y="15.6" font-family="Segoe UI, Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="12.4" fill="#f5f8ff" text-anchor="middle" font-weight="650">Runtime</text>
-<text x="211.5" y="15.6" font-family="Segoe UI, Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="12.5" fill="#0a1221" text-anchor="middle" font-weight="650">stdlib</text>
-<rect x="246" y="0" width="115" height="22" rx="5" fill="#223045" stroke="none"/>
-<rect x="312" y="0" width="49" height="22" rx="5" fill="#83cbff" stroke="none"/>
-<rect x="312" y="0" width="5" height="22" rx="0" fill="#83cbff" stroke="none"/>
-<text x="279.0" y="15.6" font-family="Segoe UI, Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="12.4" fill="#f5f8ff" text-anchor="middle" font-weight="650">Version</text>
-<text x="336.5" y="15.6" font-family="Segoe UI, Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="12.5" fill="#0a1221" text-anchor="middle" font-weight="650">0.2.1</text>
-<rect x="369" y="0" width="97" height="22" rx="5" fill="#223045" stroke="none"/>
-<rect x="410" y="0" width="56" height="22" rx="5" fill="#83cbff" stroke="none"/>
-<rect x="410" y="0" width="5" height="22" rx="0" fill="#83cbff" stroke="none"/>
-<text x="389.5" y="15.6" font-family="Segoe UI, Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="12.4" fill="#f5f8ff" text-anchor="middle" font-weight="650">Ruff</text>
-<text x="438.0" y="15.6" font-family="Segoe UI, Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="12.5" fill="#0a1221" text-anchor="middle" font-weight="650">0.17.8</text>
-<rect x="474" y="0" width="118" height="22" rx="5" fill="#223045" stroke="none"/>
-<rect x="540" y="0" width="52" height="22" rx="5" fill="#83cbff" stroke="none"/>
-<rect x="540" y="0" width="5" height="22" rx="0" fill="#83cbff" stroke="none"/>
-<text x="507.0" y="15.6" font-family="Segoe UI, Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="12.4" fill="#f5f8ff" text-anchor="middle" font-weight="650">License</text>
-<text x="566.0" y="15.6" font-family="Segoe UI, Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="12.5" fill="#0a1221" text-anchor="middle" font-weight="650">0BSD</text>
+<svg xml:lang="en" xmlns="http://www.w3.org/2000/svg" width="635" height="22" viewBox="0 0 635 22" role="img" aria-labelledby="title desc">
+<title id="title">Python 3.10+  ·  Runtime stdlib  ·  Version 0.2.1  ·  Ruff 0.17.8  ·  License 0BSD</title>
+<desc id="desc">Python 3.10+  ·  Runtime stdlib  ·  Version 0.2.1  ·  Ruff 0.17.8  ·  License 0BSD</desc>
+<defs>
+</defs>
+<g xml:space="preserve">
+<rect x="0" y="0" width="635" height="22" rx="0" fill="#1e1e1d"/>
+<text x="6" y="16" font-size="13" fill="#f9f6ef" font-weight="500" font-family="'Segoe UI','Helvetica Neue',Arial,'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" text-anchor="start">Python</text>
+<text x="108" y="16" font-size="14" fill="#c2beb7" font-weight="700" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="end">3.10+</text>
+<line x1="120" y1="4" x2="120" y2="18" stroke="#c2beb7" stroke-width="1" opacity="0.38"/>
+<text x="132" y="16" font-size="13" fill="#f9f6ef" font-weight="500" font-family="'Segoe UI','Helvetica Neue',Arial,'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" text-anchor="start">Runtime</text>
+<text x="251" y="16" font-size="14" fill="#c2beb7" font-weight="700" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="end">stdlib</text>
+<line x1="263" y1="4" x2="263" y2="18" stroke="#c2beb7" stroke-width="1" opacity="0.38"/>
+<text x="275" y="16" font-size="13" fill="#f9f6ef" font-weight="500" font-family="'Segoe UI','Helvetica Neue',Arial,'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" text-anchor="start">Version</text>
+<text x="385" y="16" font-size="14" fill="#c2beb7" font-weight="700" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="end">0.2.1</text>
+<line x1="397" y1="4" x2="397" y2="18" stroke="#c2beb7" stroke-width="1" opacity="0.38"/>
+<text x="409" y="16" font-size="13" fill="#f9f6ef" font-weight="500" font-family="'Segoe UI','Helvetica Neue',Arial,'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" text-anchor="start">Ruff</text>
+<text x="503" y="16" font-size="14" fill="#c2beb7" font-weight="700" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="end">0.17.8</text>
+<line x1="515" y1="4" x2="515" y2="18" stroke="#c2beb7" stroke-width="1" opacity="0.38"/>
+<text x="527" y="16" font-size="13" fill="#f9f6ef" font-weight="500" font-family="'Segoe UI','Helvetica Neue',Arial,'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" text-anchor="start">License</text>
+<text x="629" y="16" font-size="14" fill="#c2beb7" font-weight="700" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="end">0BSD</text>
+</g>
 </svg>
