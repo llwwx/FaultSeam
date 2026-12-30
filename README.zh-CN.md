@@ -89,8 +89,9 @@ trial = run_trial(
     [sys.executable, "examples/agent_tool_harness.py"],
     "after_effect",
     ["charge-invoice-108", "send-receipt-108"],
+    target="send-receipt-108",
 )
-assert trial["passed"], trial
+assert trial["passed"] and trial["window_verified"], trial
 ```
 
 安装后可将这条命令加入 CI，检查示例是否通过。
@@ -112,7 +113,7 @@ python faultseam.py demo --mode idempotent --json
 
 ## 工作原理
 
-在每一次试验（Trial）中，`faultseam` 都会创建独立的临时 SQLite 账本（`FAULTSEAM_LEDGER`），并对目标本地 Worker 连续执行**两轮子进程调用**：
+在每一次试验（Trial）中，`faultseam` 都会创建独立的临时 SQLite 账本（`FAULTSEAM_LEDGER`），并启动注入故障的本地 Worker。确认注入后才再次启动 Worker 执行恢复。
 
 | 阶段 | 环境变量状态 | 探针判定契约 |
 | :--- | :--- | :--- |
@@ -134,11 +135,11 @@ ledger = Ledger(os.environ["FAULTSEAM_LEDGER"])
 op = "ticket-42"  # 稳定的业务操作 ID，切勿使用每次重试重新生成的随机 UUID
 
 if not ledger.completed(op):
-    crash_at("before_effect")
+    crash_at("before_effect", op)
     ledger.effect(op, idempotent=True)
-    crash_at("after_effect")
+    crash_at("after_effect", op)
     ledger.checkpoint(op)
-    crash_at("after_checkpoint")
+    crash_at("after_checkpoint", op)
 ```
 
 ### 2. 扫描单个或全部故障接缝
@@ -227,7 +228,7 @@ FaultSeam 坚持克制、诚实的工程边界声明：
 ## 常见问题
 
 - **退出码 1：**检查 JSON 中的 `duplicates`、`incomplete_checkpoints` 或 `error`；内置对照的失败是预期行为。
-- **没有发生注入：**Worker 必须读取 `FAULTSEAM_LEDGER`，在指定位置调用 `crash_at(stage)`。
+- **没有发生注入：**Worker 必须读取 `FAULTSEAM_LEDGER`。调用 `crash_at(stage, op)` 时，操作标识须与 `--target` 完全相同。只有省略 `--target` 时才能只调用 `crash_at(stage)`。
 - **超时：**探针每次子进程运行默认超时 15 秒。可用 `--timeout` 调整，并检查 Worker 是否阻塞。
 - **中文终端与二进制日志：**探针捕获任意字节输出并匹配 ASCII 注入标记；用 `--json` 取得机器可读报告。
 

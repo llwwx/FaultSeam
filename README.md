@@ -26,7 +26,7 @@ Exit `0` means recovery left exactly one charge and one receipt. Use trusted loc
 
 ## Why FaultSeam?
 
-Most AI agent loops wrap tool calls in retry supervisors or durable step checkpoints. Unit tests with mocked exceptions rarely catch the hardest failure window in agent execution:
+Most AI agent loops wrap tool calls in retry supervisors or durable step checkpoints. A mocked exception caught by `try/except` can miss this failure window.
 
 1. **The external mutation succeeds** (an API call commits or a tool mutates state).
 2. **The worker process terminates abruptly** (`SIGKILL`, OOM kill, container eviction, power loss) *before* writing its step checkpoint.
@@ -89,8 +89,9 @@ trial = run_trial(
     [sys.executable, "examples/agent_tool_harness.py"],
     "after_effect",
     ["charge-invoice-108", "send-receipt-108"],
+    target="send-receipt-108",
 )
-assert trial["passed"], trial
+assert trial["passed"] and trial["window_verified"], trial
 ```
 
 After installing the package, this command can gate a CI job.
@@ -111,7 +112,7 @@ python faultseam.py demo --mode idempotent --json
 
 ## How It Works
 
-For every trial, `faultseam` creates an isolated temporary SQLite ledger (`FAULTSEAM_LEDGER`) and runs your local worker command **twice**:
+For every trial, `faultseam` creates an isolated temporary SQLite ledger (`FAULTSEAM_LEDGER`) and starts the fault-injected worker. After a confirmed injection it runs the worker again for recovery.
 
 | Phase | Environment | Verification Contract |
 | :--- | :--- | :--- |
@@ -133,11 +134,11 @@ ledger = Ledger(os.environ["FAULTSEAM_LEDGER"])
 op = "ticket-42"  # Deterministic business operation ID (NOT a random attempt UUID!)
 
 if not ledger.completed(op):
-    crash_at("before_effect")
+    crash_at("before_effect", op)
     ledger.effect(op, idempotent=True)
-    crash_at("after_effect")
+    crash_at("after_effect", op)
     ledger.checkpoint(op)
-    crash_at("after_checkpoint")
+    crash_at("after_checkpoint", op)
 ```
 
 ### 2. Sweep Single or All Fault Seams
@@ -227,7 +228,7 @@ FaultSeam is intentionally small, explicit, and honest about what it verifies:
 ## Troubleshooting
 
 - **Exit 1:** inspect JSON fields `duplicates`, `incomplete_checkpoints` or `error`. The unsafe demo is supposed to fail.
-- **Injection did not fire:** read the `FAULTSEAM_LEDGER` variable in your worker and call `crash_at(stage)` for the selected seam.
+- **Injection did not fire:** read `FAULTSEAM_LEDGER` in the worker. Use `crash_at(stage, op)` with the exact `--target` ID. A bare `crash_at(stage)` works only when `--target` is omitted.
 - **Timeout:** the default is 15 seconds per process; use `--timeout` and diagnose any worker blockage.
 - **Non-UTF-8 worker output:** the probe recognizes its ASCII injection marker independently of diagnostic encoding. Use `--json` for CI.
 
